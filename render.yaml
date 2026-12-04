@@ -1,14 +1,15 @@
 services:
   - type: web
-    name: file-security-scanner
+    name: hashsentinel-scanner
     runtime: python
-    pythonVersion: 3.11
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app
+    healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
       - key: VT_API_KEY
-        scope: RUN
-        generateValue: false
+        sync: false
       - key: FLASK_ENV
         value: production
-

@@ -5,7 +5,7 @@ import os
 import hashlib
 import tempfile
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, Response
 from src.scanner import FileScanner
 from src.database import ThreatDatabase
 from src.router import FileRouter
@@ -14,6 +14,32 @@ load_dotenv()
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024  # 32 MB limit
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    body = (
+        "User-agent: *\nAllow: /\nDisallow: /api/\n\n"
+        "User-agent: GPTBot\nDisallow: /\n\n"
+        "User-agent: ClaudeBot\nDisallow: /\n\n"
+        "User-agent: Google-Extended\nDisallow: /\n"
+    )
+    return Response(body, mimetype="text/plain")
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.pop("Server", None)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
+
+
+@app.route("/health")
+def health_check():
+    return jsonify({"status": "ok"}), 200
 
 # Initialize components
 api_key = os.getenv("VT_API_KEY")
@@ -140,6 +166,23 @@ def scan():
         # Add color for frontend
         result["color"] = get_risk_color(result["risk_level"])
 
+        # Check if the file is a duplicate scan
+        is_duplicate = False
+        try:
+            is_duplicate = db.get_file(file_hash) is not None
+        except Exception as db_err:
+            app.logger.warning(f"Database lookup failed: {str(db_err)}")
+
+        # STAGE 5: Route the file to appropriate categorized folder
+        try:
+            routed, route_msg = router.route_file(tmp_path, file.filename, result["risk_level"], is_duplicate=is_duplicate)
+            result["routed"] = routed
+            result["route_message"] = route_msg
+        except Exception as route_err:
+            app.logger.error(f"Routing failed: {str(route_err)}")
+            result["routed"] = False
+            result["route_message"] = f"Failed to route file: {str(route_err)}"
+
         # LOGGING STAGE: Store in database for audit trail
         try:
             db.add_file(
@@ -163,7 +206,7 @@ def scan():
 
     except Exception as e:
         app.logger.error(f"Scan error: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": "Internal scan error."}), 500
 
 
 @app.route("/history", methods=["GET"])
@@ -175,13 +218,180 @@ def get_history():
         return jsonify({"history": history})
     except Exception as e:
         app.logger.error(f"History error: {str(e)}")
-        return jsonify({"history": [], "error": str(e)})
+        return jsonify({"history": [], "error": "Unable to load scan history."}), 500
 
 
 @app.route("/health", methods=["GET"])
 def health():
     """Health check endpoint."""
     return jsonify({"status": "ok", "api_key_configured": bool(api_key)})
+
+
+@app.route("/scan_local", methods=["POST"])
+def scan_local():
+    """Scan local directory or file on the system."""
+    data = request.json or {}
+    target_path = data.get("path")
+    quarantine = data.get("quarantine", False)
+    recursive = data.get("recursive", True)
+
+    if not target_path:
+        return jsonify({"error": "Path parameter is required"}), 400
+
+    target_path = os.path.abspath(target_path)
+    if not os.path.exists(target_path):
+        return jsonify({"error": f"Path '{target_path}' does not exist"}), 404
+
+    # Reset rate limiting flag for the scanner at the start of a scan
+    scanner.reset_rate_limit()
+
+    scanned_files = []
+    summary = {
+        "total": 0,
+        "clean": 0,
+        "suspicious": 0,
+        "malicious": 0,
+        "skipped": 0,
+        "quarantined": 0,
+        "failed": 0
+    }
+
+    # Helper function to check if directory should be skipped
+    def should_skip_dir(name):
+        return name.startswith('.') or name.lower() in {
+            "node_modules", "venv", ".git", "library", "system", 
+            "__pycache__", "cache", "tmp", "temp", "files"
+        }
+
+    # Find files to scan
+    files_to_scan = []
+    if os.path.isfile(target_path):
+        files_to_scan.append(target_path)
+    else:
+        if recursive:
+            for root, dirs, filenames in os.walk(target_path):
+                dirs[:] = [d for d in dirs if not should_skip_dir(d)]
+                for f in filenames:
+                    if not f.startswith('.'):
+                        files_to_scan.append(os.path.join(root, f))
+        else:
+            try:
+                for entry in os.scandir(target_path):
+                    if entry.is_file() and not entry.name.startswith('.'):
+                        files_to_scan.append(entry.path)
+            except Exception as e:
+                app.logger.error(f"Failed to list directory: {str(e)}")
+                return jsonify({"error": "Failed to list target directory."}), 500
+
+    # Limit maximum files to scan in one session for performance and resource safety
+    MAX_LOCAL_FILES = 500
+    skipped_by_limit = 0
+    if len(files_to_scan) > MAX_LOCAL_FILES:
+        skipped_by_limit = len(files_to_scan) - MAX_LOCAL_FILES
+        files_to_scan = files_to_scan[:MAX_LOCAL_FILES]
+
+    for file_path in files_to_scan:
+        file_name = os.path.basename(file_path)
+        try:
+            # 1. Size check
+            size_bytes = os.path.getsize(file_path)
+            if size_bytes > 100 * 1024 * 1024:
+                summary["skipped"] += 1
+                scanned_files.append({
+                    "path": file_path,
+                    "filename": file_name,
+                    "status": "SKIPPED",
+                    "risk_level": "UNKNOWN",
+                    "reason": "File size exceeds local scan limit of 100MB",
+                    "action_taken": "None"
+                })
+                continue
+
+            # 2. Scan the file
+            res = scanner.analyze_file(file_path)
+            risk = res.get("risk_level", "UNKNOWN")
+
+            # Update stats
+            if risk == "CLEAN":
+                summary["clean"] += 1
+            elif risk == "SUSPICIOUS":
+                summary["suspicious"] += 1
+            elif risk == "MALICIOUS":
+                summary["malicious"] += 1
+            else:
+                summary["skipped"] += 1
+
+            action_taken = "None"
+            # 3. Active quarantine/routing if threat detected
+            if quarantine and risk in ["MALICIOUS", "SUSPICIOUS"]:
+                # Check duplicate in threat database
+                is_duplicate = False
+                file_hash = res.get("hash")
+                if file_hash:
+                    try:
+                        is_duplicate = db.get_file(file_hash) is not None
+                    except:
+                        pass
+                
+                # Route file
+                routed, route_msg = router.route_file(file_path, file_name, risk, is_duplicate=is_duplicate)
+                if routed:
+                    summary["quarantined"] += 1
+                    action_taken = route_msg
+                    # True quarantine: delete original file
+                    try:
+                        os.remove(file_path)
+                        action_taken += " (Original Deleted)"
+                    except Exception as rm_err:
+                        action_taken += f" (Delete Failed: {str(rm_err)})"
+                else:
+                    action_taken = f"Quarantine Failed: {route_msg}"
+
+            # 4. Log scan to threat database
+            if res.get("hash"):
+                try:
+                    db.add_file(
+                        res["hash"],
+                        file_name,
+                        size_bytes,
+                        risk,
+                        res.get("source", "Local Scan"),
+                        res.get("reason", "No threat detected")
+                    )
+                except Exception as log_err:
+                    app.logger.warning(f"Database logging failed for {file_name}: {str(log_err)}")
+
+            scanned_files.append({
+                "path": file_path,
+                "filename": file_name,
+                "status": res.get("status", "SCANNED"),
+                "risk_level": risk,
+                "reason": res.get("reason"),
+                "source": res.get("source", "Heuristics"),
+                "size_formatted": format_bytes(size_bytes),
+                "action_taken": action_taken
+            })
+            summary["total"] += 1
+
+        except Exception as file_err:
+            summary["failed"] += 1
+            scanned_files.append({
+                "path": file_path,
+                "filename": file_name,
+                "status": "ERROR",
+                "risk_level": "UNKNOWN",
+                "reason": str(file_err),
+                "action_taken": "None"
+            })
+
+    result = {
+        "target_path": target_path,
+        "files_scanned": scanned_files,
+        "summary": summary,
+        "skipped_by_limit": skipped_by_limit,
+        "api_rate_limited": scanner.rate_limited
+    }
+    return jsonify(result)
 
 
 if __name__ == "__main__":

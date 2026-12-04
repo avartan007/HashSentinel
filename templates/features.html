@@ -16,8 +16,8 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             color: white;
             line-height: 1.6;
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
-            min-height: 100vh;
+            background: #0d0e10;
+            min-height: 100dvh;
         }
 
         /* Navigation */
@@ -126,7 +126,7 @@
 
         .feature-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(255, 102, 0, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
             background: rgba(255, 102, 0, 0.15);
         }
 
@@ -146,7 +146,7 @@
 
         /* Highlight Section */
         .highlight {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #141518; border: 1px solid rgba(255,255,255,0.08);
             color: white;
             padding: 60px 2em;
             border-radius: 12px;
@@ -223,14 +223,14 @@
             border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
-            transition: all 0.3s;
+            transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
             margin-top: 20px;
         }
 
         .cta-button:hover {
             background: #5568d3;
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
         }
 
         @media (max-width: 768px) {
@@ -252,14 +252,48 @@
                 font-size: 14px;
             }
         }
-    </style>
+    
+/* UI/UX Pro Max + Emil Design-Eng Polish */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  input, textarea, select {
+    font-size: max(16px, 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
 </head>
 
 <body>
     <!-- Navigation -->
     <nav>
         <div class="nav-container">
-            <a href="/" class="logo">🛡️ File Scanner</a>
+            <a href="/" class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>File Scanner</a>
             <ul class="nav-links">
                 <li><a href="/">Home</a></li>
                 <li><a href="/scanner">Scanner</a></li>
@@ -276,37 +310,37 @@
         <h2>Features</h2>
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-icon">🔍</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">01</div>
                 <h3>Instant File Analysis</h3>
                 <p>Upload any file and get an instant verdict in seconds. No registration required.</p>
             </div>
 
             <div class="feature-card">
-                <div class="feature-icon">🛡️</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">02</div>
                 <h3>70+ Antivirus Engines</h3>
                 <p>Powered by VirusTotal's collective intelligence from the world's leading security vendors.</p>
             </div>
 
             <div class="feature-card">
-                <div class="feature-icon">📊</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">03</div>
                 <h3>Smart Fallback</h3>
                 <p>Works without an API key using intelligent extension-based risk classification.</p>
             </div>
 
             <div class="feature-card">
-                <div class="feature-icon">🔒</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">04</div>
                 <h3>100% Private</h3>
                 <p>Files are never stored on our servers. Deleted immediately after scanning.</p>
             </div>
 
             <div class="feature-card">
-                <div class="feature-icon">📱</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">05</div>
                 <h3>Mobile Friendly</h3>
                 <p>Beautiful, responsive interface works perfectly on phones, tablets, and desktops.</p>
             </div>
 
             <div class="feature-card">
-                <div class="feature-icon">⚡</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">06</div>
                 <h3>Lightning Fast</h3>
                 <p>Optimized for speed. Most results in under 1 second.</p>
             </div>
@@ -340,7 +374,7 @@
 
         <div class="two-column">
             <div>
-                <h3 class="do">✓ What We Do</h3>
+                <h3 class="do">What We Do</h3>
                 <ul>
                     <li>Hash files with SHA-256</li>
                     <li>Check hashes against VirusTotal</li>
@@ -350,7 +384,7 @@
                 </ul>
             </div>
             <div>
-                <h3 class="dont">✗ What We Don't Do</h3>
+                <h3 class="dont">What We Don't Do</h3>
                 <ul>
                     <li>Store files on servers</li>
                     <li>Read file contents</li>
@@ -366,25 +400,25 @@
         <p>Built with modern, minimal dependencies:</p>
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-icon">🐍</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">PY</div>
                 <h3>Python 3.10+</h3>
                 <p>Robust, readable backend code</p>
             </div>
 
             <div class="feature-card">
-                <div class="feature-icon">🏃</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">API</div>
                 <h3>Flask</h3>
                 <p>Lightweight web framework</p>
             </div>
 
             <div class="feature-card">
-                <div class="feature-icon">🗄️</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">DB</div>
                 <h3>SQLite</h3>
                 <p>File-based threat history</p>
             </div>
 
             <div class="feature-card">
-                <div class="feature-icon">🔑</div>
+                <div class="feature-icon" style="font-size:13px;font-weight:600;font-family:monospace;color:#ff7a00">KEY</div>
                 <h3>VirusTotal API</h3>
                 <p>Industry-leading file intelligence</p>
             </div>
@@ -409,7 +443,7 @@
             <li><strong>UI/UX:</strong> Security tools need clear, simple interfaces</li>
         </ul>
 
-        <a href="/scanner" class="cta-button">Start Scanning →</a>
+        <a href="/scanner" class="cta-button">Start Scanning</a>
     </div>
 
     <!-- Footer -->

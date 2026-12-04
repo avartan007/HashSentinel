@@ -23,6 +23,11 @@ class FileScanner:
             if api_key
             else {}
         )
+        self.rate_limited = False
+
+    def reset_rate_limit(self):
+        """Reset the rate limited flag to try using the API again."""
+        self.rate_limited = False
 
     def get_file_hash(self, file_path):
         """Compute SHA-256 hash of a file."""
@@ -37,7 +42,7 @@ class FileScanner:
 
     def _check_virustotal_api(self, file_hash):
         """Query VirusTotal for file hash. Returns (risk_level, reason, stats)."""
-        if not self.api_key:
+        if not self.api_key or self.rate_limited:
             return None, None, None
 
         try:
@@ -74,6 +79,10 @@ class FileScanner:
 
                 stats_data = {"malicious": malicious, "suspicious": suspicious, "harmless": harmless, "total": total}
                 return risk, reason, stats_data
+            
+            if response.status_code == 429:
+                self.rate_limited = True
+                return None, "Rate limit exceeded", None
 
             return None, None, None
 

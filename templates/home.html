@@ -4,7 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>File Security Scanner - Scan Files Instantly</title>
+    <title>HashSentinel — File Security Scanner</title>
+    <meta name="description" content="HashSentinel — Instant file security and SHA-256 hash-based threat intelligence scanner.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="HashSentinel — File Security Scanner">
+    <meta property="og:description" content="Scan files instantly using SHA-256 hash lookups and multi-engine threat intelligence.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HashSentinel — File Security Scanner">
+    <meta name="twitter:description" content="Scan files instantly with SHA-256 hash verification and threat intelligence.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "HashSentinel",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web",
+      "description": "File security scanner using SHA-256 hash verification and threat intelligence."
+    }
+    </script>
     <style>
         * {
             margin: 0;
@@ -16,7 +34,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             color: white;
             line-height: 1.6;
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            background: #0d0e10;
         }
 
         /* Navigation - Glassmorphic */
@@ -58,7 +76,7 @@
             text-decoration: none;
             color: rgba(255, 255, 255, 0.9);
             font-weight: 500;
-            transition: all 0.3s;
+            transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
             padding: 8px 16px;
             border-radius: 20px;
         }
@@ -78,11 +96,11 @@
 
         /* Hero Section */
         .hero {
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            background: #0d0e10;
             color: white;
             padding: 100px 2em;
             text-align: center;
-            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -92,7 +110,7 @@
         .hero h1 {
             font-size: 56px;
             margin-bottom: 20px;
-            font-weight: 700;
+            font-weight: 600;
             color: #ff6600;
         }
 
@@ -118,7 +136,7 @@
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
-            transition: all 0.3s ease;
+            transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
             display: inline-block;
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -128,13 +146,13 @@
             background: #ff6600;
             color: white;
             border: 1px solid #ff6600;
-            box-shadow: 0 8px 32px rgba(255, 102, 0, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
         }
 
         .btn-primary:hover {
             background: #ff8c00;
             transform: translateY(-3px);
-            box-shadow: 0 12px 40px rgba(255, 102, 0, 0.4);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
             border: 1px solid #ff8c00;
         }
 
@@ -145,7 +163,7 @@
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
 
-        - Glassmorphic */ .stats {
+        /* Glassmorphic */ .stats {
             background: transparent;
             padding: 60px 2em;
             margin-top: 40px;
@@ -168,13 +186,13 @@
             border-radius: 20px;
             border: 1px solid rgba(255, 102, 0, 0.3);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
+            transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
         }
 
         .stat-item:hover {
             background: rgba(255, 102, 0, 0.15);
             transform: translateY(-5px);
-            box-shadow: 0 12px 40px rgba(255, 102, 0, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
             border: 1px solid rgba(255, 102, 0, 0.4);
         }
 
@@ -229,14 +247,48 @@
                 font-size: 14px;
             }
         }
-    </style>
+    
+/* UI/UX Pro Max + Emil Design-Eng Polish */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  input, textarea, select {
+    font-size: max(16px, 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
 </head>
 
 <body>
     <!-- Navigation -->
     <nav>
         <div class="nav-container">
-            <a href="/" class="logo">🛡️ File Scanner</a>
+            <a href="/" class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>File Scanner</a>
             <ul class="nav-links">
                 <li><a href="/" class="active">Home</a></li>
                 <li><a href="/scanner">Scanner</a></li>
@@ -247,7 +299,7 @@
 
     <!-- Hero Section -->
     <section class="hero">
-        <h1>🛡️ Scan Files Instantly</h1>
+        <h1>Scan Files Locally Before Opening</h1>
         <p>Upload any file and instantly know if it's safe. Powered by 70+ antivirus vendors via VirusTotal.</p>
         <div class="hero-buttons">
             <a href="/scanner" class="btn btn-primary">Start Scanning</a>
