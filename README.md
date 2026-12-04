@@ -177,3 +177,9 @@ This project is licensed under the **MIT License**.
 
 - GitHub: https://github.com/avartan007
 - LinkedIn: *(Add your LinkedIn)*
+
+---
+
+## Non-Commercial & Privacy Notice
+
+This is a free, non-commercial educational/portfolio project provided **as-is** under the MIT License. No third-party analytics, ad pixels, or tracking SDKs are included. For privacy, data-erasure (India DPDP), or copyright/takedown requests, please open an issue on this repository or refer to `SECURITY.md`.

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+templates/** linguist-documentation
+*.html linguist-documentation
+static/** linguist-vendored
